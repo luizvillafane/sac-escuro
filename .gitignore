@@ -1,0 +1,15 @@
+# gerados pela compilacao
+*.exe
+*.dll
+*.so
+*.dylib
+*.o
+*.obj
+*.lib
+*.exp
+sac
+
+# Python
+.venv/
+__pycache__/
+*.pyc
