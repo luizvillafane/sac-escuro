@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escuro - Central de Atendimento</title>
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: #e9e9e9;
+    color: #222;
+    font: 14px/1.4 Arial, Helvetica, sans-serif;
+  }
+
+  /* Cabeçalho */
+  header {
+    background: #d0202a;
+    color: #fff;
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .marca { font-size: 28px; font-weight: bold; letter-spacing: -1px; line-height: 1; }
+  .slogan { font-size: 12px; }
+  header button { background: none; border-color: #fff; color: #fff; }
+  header button:hover:not(:disabled) { background: #b81a23; }
+  .barra-sistema {
+    background: #2b2b2b;
+    color: #ddd;
+    font-size: 12px;
+    padding: 4px 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  /* Grade principal */
+  main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 12px;
+    display: grid;
+    grid-template-columns: 215px minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+  .inteira { grid-column: 1 / -1; }
+  @media (min-width: 1100px) { main { grid-template-columns: 260px minmax(0, 1.5fr) minmax(0, 1fr); } }
+  @media (max-width: 700px) { main { grid-template-columns: 1fr; } }
+
+  section { background: #fff; border: 1px solid #b5b5b5; min-width: 0; }
+  h2 {
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 14px;
+    background: #dedede;
+    border-bottom: 1px solid #b5b5b5;
+  }
+  .corpo { padding: 10px; }
+  h3 { margin: 14px 0 5px; font-size: 13px; }
+  h3:first-child { margin-top: 0; }
+  h3 span { font-weight: normal; color: #666; }
+  .dica { color: #a5161f; font-size: 12px; margin: 6px 0 0; }
+  .dica:empty { display: none; }
+  .vazio { color: #777; }
+
+  /* Formulário e botões */
+  label { display: block; font-size: 12px; margin: 8px 0 2px; }
+  input, select {
+    width: 100%;
+    font: inherit;
+    font-size: 13px;
+    color: #222;
+    background: #fff;
+    border: 1px solid #999;
+    border-radius: 2px;
+    padding: 5px 6px;
+  }
+  button {
+    font: inherit;
+    font-size: 13px;
+    color: #222;
+    background: #f1f1f1;
+    border: 1px solid #999;
+    border-radius: 3px;
+    padding: 6px 10px;
+    cursor: pointer;
+  }
+  button:hover:not(:disabled) { background: #e2e2e2; }
+  button:disabled { color: #999; cursor: not-allowed; }
+  button.principal { background: #d0202a; border-color: #a5161f; color: #fff; font-weight: bold; }
+  button.principal:hover:not(:disabled) { background: #b81a23; }
+  button.principal:disabled { background: #e6a9ad; border-color: #e6a9ad; color: #fff; }
+  .botoes { display: flex; flex-direction: column; gap: 6px; }
+  form { margin-top: 14px; }
+  form button { width: 100%; margin-top: 10px; }
+
+  /* Simulação do dia */
+  .dia { border: 1px solid #b5b5b5; background: #f6f6f6; padding: 8px; }
+  .chave { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: bold; cursor: pointer; }
+  .chave input { width: auto; margin: 0; }
+  #hora { font: bold 24px/1 "Courier New", monospace; }
+  .dia:not(.ligada) #hora { color: #999; }
+  #fase { display: block; font-size: 12px; min-height: 2.8em; margin-top: 2px; }
+  .relogio { margin-top: 8px; }
+  .barra-dia { height: 6px; background: #d0d0d0; margin: 4px 0 8px; }
+  #progresso { height: 100%; width: 0; background: #d0202a; }
+  .dia button { width: 100%; margin-top: 6px; }
+
+  /* Tabelas das filas e ficha do guichê */
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { border: 1px solid #c4c4c4; padding: 4px 6px; text-align: left; vertical-align: top; }
+  th { font-weight: bold; white-space: nowrap; }
+  .fila { max-height: 330px; overflow: auto; }
+  .fila.prioritaria thead th { background: #f6e7b8; }
+  .fila.convencional thead th { background: #d3e3f3; }
+  tr.vez td { background: #fff8d6; font-weight: bold; }
+  .proximo { color: #a5161f; font-size: 11px; text-transform: uppercase; }
+  small { color: #666; font-weight: normal; }
+  td.prot { font-family: "Courier New", monospace; font-size: 12px; }
+  .novo td, .novo th { animation: novo 1.2s; }
+  @keyframes novo { from { background: #ffe680; } }
+  @media (max-width: 1099px) { .fila .prot { display: none; } }
+  .ficha { margin-bottom: 10px; }
+  .ficha th { background: #f1f1f1; width: 1%; }
+  .livre { border: 1px dashed #999; padding: 14px 8px; text-align: center; margin-bottom: 10px; }
+
+  /* Guichê */
+  .fala { border: 1px solid #d8c66a; background: #fffbe0; padding: 6px 8px; font-size: 13px; margin: 0 0 10px; }
+  .fala::before { content: "Atendente: "; font-weight: bold; }
+  .fala.erro { border-color: #c9302c; background: #fbe3e3; color: #8a1f1c; }
+  .ciclo { font: 13px/1.5 "Courier New", monospace; }
+  .ciclo span { display: inline-block; margin-right: 12px; white-space: nowrap; }
+  .ciclo .agora { font-weight: bold; background: #fff8d6; }
+  #vez { margin: 2px 0 0; font-size: 13px; }
+
+  /* Ordem de chamada e registro */
+  .sequencia { font: bold 15px/1.6 "Courier New", monospace; margin: 0; word-spacing: 2px; }
+  .sequencia .p, .historico .p { color: #8a5a00; }
+  .sequencia .c, .historico .c { color: #1c5a96; }
+  .legenda { font-size: 12px; color: #666; margin: 0 0 8px; }
+  .historico { margin: 0; padding-left: 28px; columns: 210px; font-size: 13px; }
+  .historico li { break-inside: avoid; }
+  .numeros { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid #c4c4c4; font-size: 13px; }
+  #registro { list-style: none; margin: 0; padding: 0; max-height: 160px; overflow: auto; font-size: 12px; }
+  #registro li { padding: 3px 0; border-bottom: 1px solid #e3e3e3; }
+  #registro li.erro { color: #a5161f; }
+  #registro .quando { font-family: "Courier New", monospace; color: #666; margin-right: 8px; }
+  footer { text-align: center; color: #666; font-size: 12px; padding: 0 12px 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="marca">escuro</div>
+    <div class="slogan">A operadora que te deixa no escuro.</div>
+  </div>
+  <button id="btn-reiniciar" type="button" title="Esvazia as filas e zera os números">Reiniciar central</button>
+</header>
+<div class="barra-sistema">
+  <span>SAC - Painel do atendente</span>
+  <span>Mensagem de espera: <i id="espera" aria-live="polite"></i></span>
+</div>
+
+<main>
+  <!-- 1. Chegada -->
+  <section>
+    <h2>1. Chegada das ligações</h2>
+    <div class="corpo">
+      <div class="dia ligada" id="chegada-auto">
+        <label class="chave"><input type="checkbox" id="chk-chegada" checked> Simulação do dia</label>
+        <div class="relogio"><span id="hora">08:00</span><span id="fase"></span></div>
+        <div class="barra-dia"><div id="progresso"></div></div>
+        <select id="ritmo" aria-label="Tipo de dia">
+          <option value="calmo">Dia calmo</option>
+          <option value="normal" selected>Dia normal</option>
+          <option value="caos">Segunda-feira</option>
+        </select>
+        <button id="btn-novo-dia" type="button" hidden>Começar outro dia</button>
+        <p class="dica" id="dica-chegada"></p>
+      </div>
+
+      <form id="form-chegada">
+        <h3>Nova ligação</h3>
+        <label for="nome">Nome do cliente</label>
+        <input id="nome" maxlength="60" required autocomplete="off">
+        <label for="tipo">Tipo</label>
+        <select id="tipo">
+          <option value="0">Convencional</option>
+          <option value="1">VIP</option>
+          <option value="2">Idoso</option>
+          <option value="3">Gestante</option>
+        </select>
+        <label for="motivo">Motivo da ligação</label>
+        <input id="motivo" maxlength="90" autocomplete="off" placeholder="ex.: internet caiu de novo">
+        <button class="principal" type="submit">Colocar na fila</button>
+      </form>
+
+      <h3>Atalhos</h3>
+      <div class="botoes">
+        <button id="btn-aleatoria" type="button">Ligação aleatória</button>
+        <button id="btn-exemplo" type="button">Carregar 8 clientes de exemplo</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Filas -->
+  <section>
+    <h2>2. Filas de espera</h2>
+    <div class="corpo">
+      <h3>Fila prioritária <span id="qtd-prio"></span></h3>
+      <div class="fila prioritaria">
+        <table>
+          <thead><tr><th>Pos.</th><th>Cliente</th><th>Tipo</th><th>Motivo</th><th class="prot">Protocolo</th></tr></thead>
+          <tbody id="fila-prio"></tbody>
+        </table>
+      </div>
+      <h3>Fila convencional <span id="qtd-conv"></span></h3>
+      <div class="fila convencional">
+        <table>
+          <thead><tr><th>Pos.</th><th>Cliente</th><th>Tipo</th><th>Motivo</th><th class="prot">Protocolo</th></tr></thead>
+          <tbody id="fila-conv"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Guichê -->
+  <section>
+    <h2>3. Guichê</h2>
+    <div class="corpo">
+      <p class="fala" id="fala" aria-live="polite">Escuro, bom dia!</p>
+      <div id="atual"></div>
+      <div class="botoes">
+        <button class="principal" id="btn-chamar" type="button">Chamar próximo</button>
+        <button class="principal" id="btn-finalizar" type="button">Resolver problema</button>
+        <button id="btn-transferir" type="button">Transferir de setor</button>
+        <button id="btn-auto" type="button">Atender todos automaticamente</button>
+      </div>
+      <h3>Regra 2 para 1</h3>
+      <div class="ciclo" id="ciclo"></div>
+      <p id="vez"></p>
+    </div>
+  </section>
+
+  <!-- 4. Ordem de chamada -->
+  <section class="inteira">
+    <h2>4. Ordem de chamada</h2>
+    <div class="corpo">
+      <p class="sequencia" id="sequencia"></p>
+      <p class="legenda" id="legenda">P = prioritário, C = convencional</p>
+      <ol class="historico" id="historico"></ol>
+      <p class="numeros" id="numeros"></p>
+    </div>
+  </section>
+
+  <section class="inteira">
+    <h2>Registro do atendente</h2>
+    <div class="corpo">
+      <ul id="registro"></ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Paródia acadêmica. A “Escuro” é fictícia e não tem relação com nenhuma operadora real.
+</footer>
+
+<script>
+const FRASES = [
+  "Sua ligação é muito importante para nós. Por isso ela vai demorar.",
+  "Todos os nossos atendentes estão ocupados fingindo que o sistema caiu.",
+  "Para continuar esperando, continue esperando.",
+  "Você sabia? Pelo aplicativo Meu Escuro também não funciona.",
+  "Anote o protocolo. Ele não serve para nada, mas anote.",
+  "Tempo estimado de espera: sim."
+];
+let fraseAtual = 0;
+function trocarFrase() {
+  document.getElementById("espera").textContent = FRASES[fraseAtual];
+  fraseAtual = (fraseAtual + 1) % FRASES.length;
+}
+trocarFrase();
+setInterval(trocarFrase, 6000);
+
+const $ = (id) => document.getElementById(id);
+
+let estadoAtual = null;     // último estado recebido do servidor
+let automatico = false;     // "atender todos automaticamente" ligado?
+let conhecidos = null;      // clientes já mostrados (para destacar só os novos)
+
+function el(tag, classe, texto) {
+  const e = document.createElement(tag);
+  if (classe) e.className = classe;
+  if (texto !== undefined) e.textContent = texto;
+  return e;
+}
+
+/* Identifica um cliente na tela: muda quando ele é transferido e volta à fila. */
+const chave = (onde, c) => onde + ":" + c.protocolo + ":" + c.transferencias;
+
+function transferido(c) {
+  return el("small", "", " (transferido " + c.transferencias + "x)");
+}
+
+/* Linha da tabela de uma fila. `vez` marca quem será chamado a seguir. */
+function linhaDaFila(c, onde, posicao, vez) {
+  const tr = el("tr", vez ? "vez" : "");
+  if (conhecidos && !conhecidos.has(chave(onde, c))) tr.classList.add("novo");
+  const cliente = el("td", "", c.nome);
+  if (c.transferencias > 0) cliente.append(transferido(c));
+  if (vez) cliente.append(" ", el("span", "proximo", "próximo"));
+  tr.append(el("td", "", posicao + "º"), cliente, el("td", "", c.tipo_nome),
+    el("td", "", c.motivo), el("td", "prot", c.protocolo));
+  return tr;
+}
+
+function desenharFila(id, onde, clientes, proximo) {
+  const corpo = $(id);
+  corpo.replaceChildren();
+  if (clientes.length === 0) {
+    const td = el("td", "vazio", "Ninguém esperando.");
+    td.colSpan = 5;
+    const tr = el("tr");
+    tr.append(td);
+    corpo.append(tr);
+    return;
+  }
+  clientes.forEach((c, i) =>
+    corpo.append(linhaDaFila(c, onde, i + 1, proximo !== null && proximo.protocolo === c.protocolo)));
+}
+
+/* Ficha de quem está no guichê. */
+function ficha(c) {
+  const tabela = el("table", "ficha");
+  if (conhecidos && !conhecidos.has(chave("guiche", c))) tabela.classList.add("novo");
+  const campos = [
+    ["Cliente", c.nome],
+    ["Tipo", c.tipo_nome],
+    ["Motivo", c.motivo || "-"],
+    ["Protocolo", c.protocolo]
+  ];
+  if (c.transferencias > 0) campos.push(["Transferências", c.transferencias]);
+  campos.forEach(([rotulo, valor]) => {
+    const tr = el("tr");
+    tr.append(el("th", "", rotulo), el("td", "", valor));
+    tabela.append(tr);
+  });
+  return tabela;
+}
+
+/* Mostra em que ponto do ciclo "prioritário, prioritário, convencional" estamos. */
+function desenharRegra(estado) {
+  const feitos = Math.min(estado.estatisticas.prioritarios_seguidos, estado.regra);
+  const proximo = estado.proximo;
+  const ciclo = $("ciclo");
+  ciclo.replaceChildren();
+  for (let i = 0; i < estado.regra; i++) {
+    const agora = proximo && proximo.prioritario && i === feitos;
+    ciclo.append(el("span", agora ? "agora" : "", (i < feitos ? "[x]" : "[ ]") + " prioritário"), " ");
+  }
+  ciclo.append(el("span", proximo && !proximo.prioritario ? "agora" : "", "[ ] convencional"));
+
+  let vez = "Filas vazias.";
+  if (proximo && proximo.prioritario) {
+    vez = "Vez de um prioritário" + (feitos >= estado.regra ? " (fila convencional vazia)." : ".");
+  } else if (proximo) {
+    vez = "Vez de um convencional" + (feitos < estado.regra ? " (fila prioritária vazia)." : ".");
+  }
+  $("vez").textContent = vez;
+}
+
+function desenharHistorico(estado) {
+  const sequencia = $("sequencia");
+  const lista = $("historico");
+  sequencia.replaceChildren();
+  lista.replaceChildren();
+  $("legenda").hidden = estado.historico.length === 0;
+  if (estado.historico.length === 0) {
+    sequencia.append(el("span", "vazio", "Ninguém foi chamado ainda."));
+  }
+  estado.historico.forEach((c) => {
+    const classe = c.prioritario ? "p" : "c";
+    sequencia.append(el("span", classe, c.prioritario ? "P" : "C"), " ");
+    const li = el("li");
+    li.append(el("b", classe, c.prioritario ? "P" : "C"), " " + c.nome + " (" + c.tipo_nome + ")");
+    if (c.transferencias > 0) li.append(transferido(c));
+    lista.append(li);
+  });
+
+  const n = estado.estatisticas;
+  const itens = [
+    ["Aguardando", n.na_fila_prioritaria + n.na_fila_convencional],
+    ["Prioritários resolvidos", n.resolvidos_prioritarios],
+    ["Convencionais resolvidos", n.resolvidos_convencionais],
+    ["Transferências de setor", n.transferencias]
+  ];
+  $("numeros").replaceChildren(...itens.flatMap(([rotulo, valor], i) =>
+    [(i ? " | " : "") + rotulo + ": ", el("b", "", valor)]));
+}
+
+function desenharGuiche(estado) {
+  const ocupado = estado.atual !== null;
+  const temFila = estado.proximo !== null;
+
+  $("atual").replaceChildren(ocupado ? ficha(estado.atual) : el("div", "livre vazio", "Guichê livre"));
+
+  /* Só aparecem os botões que fazem sentido agora. */
+  $("btn-chamar").hidden = ocupado;
+  $("btn-chamar").disabled = !temFila;
+  $("btn-chamar").textContent = temFila ? "Chamar próximo: " + estado.proximo.nome : "Chamar próximo";
+  $("btn-finalizar").hidden = !ocupado;
+  $("btn-transferir").hidden = !ocupado;
+  $("btn-auto").disabled = !automatico && !ocupado && !temFila;
+  $("btn-auto").textContent = automatico ? "Parar atendimento automático" : "Atender todos automaticamente";
+}
+
+function desenhar(estado) {
+  estadoAtual = estado;
+  desenharFila("fila-prio", "prio", estado.prioritaria, estado.proximo);
+  desenharFila("fila-conv", "conv", estado.convencional, estado.proximo);
+  $("qtd-prio").textContent = "(" + estado.prioritaria.length + " aguardando)";
+  $("qtd-conv").textContent = "(" + estado.convencional.length + " aguardando)";
+  desenharGuiche(estado);
+  desenharRegra(estado);
+  desenharHistorico(estado);
+  desenharChegada(estado);
+
+  conhecidos = new Set([
+    ...estado.prioritaria.map((c) => chave("prio", c)),
+    ...estado.convencional.map((c) => chave("conv", c)),
+    ...(estado.atual ? [chave("guiche", estado.atual)] : [])
+  ]);
+}
+
+/* `silenciosa`: só entra no registro, sem trocar a fala do atendente (usado
+   pelas ligações que chegam sozinhas, para não atropelar o que você fez). */
+function registrar(mensagem, ok, silenciosa) {
+  if (!silenciosa) {
+    const fala = $("fala");
+    fala.textContent = mensagem;
+    fala.className = "fala" + (ok ? "" : " erro");
+  }
+  const li = el("li", ok ? "" : "erro");
+  li.append(el("span", "quando", horaSimulada()), mensagem);
+  $("registro").prepend(li);
+}
+
+/* As ações também andam em fila: cada uma espera a anterior terminar, para
+   que um clique rápido nunca decida com a tela desatualizada. */
+let pendente = Promise.resolve();
+function acao(rota, corpo, silenciosa) {
+  pendente = pendente.then(() => enviar(rota, corpo, silenciosa));
+  return pendente;
+}
+
+/* Envia uma ação ao servidor (que chama a função em C) e redesenha a tela. */
+async function enviar(rota, corpo, silenciosa) {
+  try {
+    const r = await fetch("/" + rota, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo || {})
+    });
+    const dados = await r.json();
+    registrar(dados.mensagem, dados.ok, silenciosa);
+    desenhar(dados.estado);
+    return dados.ok;
+  } catch (erro) {
+    registrar("Sem resposta do servidor. O sistema caiu de verdade.", false);
+    return false;
+  }
+}
+
+/* Simulação do dia: um relógio corre das 8h às 18h (cada minuto simulado dura
+   MS_POR_MINUTO na vida real) e o movimento da central muda conforme a hora.
+   A cada ligação, o servidor sorteia um cliente e o enfileira em C. */
+const DIA_INICIO = 8 * 60;
+const DIA_FIM = 18 * 60;
+const MS_POR_MINUTO = 350;
+
+/* `ate`: minuto em que a fase termina; `intervalo`: tempo médio entre ligações. */
+const FASES = [
+  { ate: 9 * 60 + 30,  nome: "Abertura: todo mundo acordou sem internet", intervalo: 2500 },
+  { ate: 11 * 60 + 30, nome: "Manhã tranquila", intervalo: 6000 },
+  { ate: 13 * 60 + 30, nome: "Almoço: metade da central sumiu", intervalo: 3500 },
+  { ate: 15 * 60,      nome: "Tarde morna", intervalo: 6000 },
+  { ate: 16 * 60,      nome: "Caiu o sinal no bairro inteiro", intervalo: 1200 },
+  { ate: 17 * 60 + 30, nome: "Vencimento da fatura", intervalo: 3500 },
+  { ate: DIA_FIM,      nome: "Último minuto: “ainda dá tempo?”", intervalo: 2000 }
+];
+
+/* O tipo de dia estica ou encolhe o intervalo entre as ligações. */
+const TIPOS_DE_DIA = { calmo: 1.6, normal: 1, caos: 0.55 };
+
+let minutoDoDia = DIA_INICIO;
+let faseAtual = 0;
+let faltaParaLigar = 600;     // ms até a próxima ligação
+let resolvidosNoInicio = 0;   // para contar só os resolvidos deste dia
+
+const diaEncerrado = () => minutoDoDia >= DIA_FIM;
+const doisDigitos = (n) => String(n).padStart(2, "0");
+const horaSimulada = () => doisDigitos(Math.floor(minutoDoDia / 60)) + ":" + doisDigitos(minutoDoDia % 60);
+
+function esperando(estado) {
+  return estado.prioritaria.length + estado.convencional.length;
+}
+
+function totalResolvidos(estado) {
+  return estado.estatisticas.resolvidos_prioritarios + estado.estatisticas.resolvidos_convencionais;
+}
+
+function desenharChegada(estado) {
+  const rodando = $("chk-chegada").checked && !diaEncerrado();
+  $("chegada-auto").classList.toggle("ligada", rodando);
+  $("hora").textContent = horaSimulada();
+  $("fase").textContent = diaEncerrado() ? "Expediente encerrado" : FASES[faseAtual].nome;
+  $("progresso").style.width = (100 * (minutoDoDia - DIA_INICIO) / (DIA_FIM - DIA_INICIO)) + "%";
+  $("btn-novo-dia").hidden = !diaEncerrado();
+  $("dica-chegada").textContent = rodando && esperando(estado) >= estado.limite_espera
+    ? "Linhas ocupadas: " + estado.limite_espera + " na espera."
+    : "";
+}
+
+/* Zera o relógio para as 8h. Quem ficou na fila ontem continua esperando. */
+function comecarDia() {
+  minutoDoDia = DIA_INICIO;
+  faseAtual = 0;
+  faltaParaLigar = 600;
+  resolvidosNoInicio = totalResolvidos(estadoAtual);
+  registrar(FASES[0].nome, true, true);
+  desenharChegada(estadoAtual);
+}
+
+function encerrarDia() {
+  desenharChegada(estadoAtual);
+  registrar("Expediente encerrado. “Nosso horário de atendimento é das 8h às 18h.” Resolvidos hoje: "
+    + (totalResolvidos(estadoAtual) - resolvidosNoInicio) + ". Ficaram para amanhã: " + esperando(estadoAtual) + ".", true);
+}
+
+/* Um minuto simulado: avança o relógio, troca de fase e, se chegou a hora,
+   faz mais um cliente ligar. */
+function tique() {
+  if (!estadoAtual || !$("chk-chegada").checked || diaEncerrado()) return;
+  minutoDoDia++;
+  if (diaEncerrado()) {
+    encerrarDia();
+    return;
+  }
+  const fase = FASES.findIndex((f) => minutoDoDia < f.ate);
+  if (fase !== faseAtual) {
+    faseAtual = fase;
+    registrar(FASES[fase].nome, true, true);
+  }
+  faltaParaLigar -= MS_POR_MINUTO;
+  if (faltaParaLigar <= 0) {
+    faltaParaLigar = FASES[faseAtual].intervalo * TIPOS_DE_DIA[$("ritmo").value] * (0.6 + 0.8 * Math.random());
+    if (esperando(estadoAtual) < estadoAtual.limite_espera) {
+      acao("aleatoria", { automatica: true }, true);
+    }
+  }
+  desenharChegada(estadoAtual);
+}
+
+/* Atendimento automático: chama e resolve um cliente por vez até esvaziar. */
+async function passoAutomatico() {
+  await pendente;
+  if (!automatico) return;
+  let ok = false;
+  if (estadoAtual.atual) ok = await acao("finalizar");
+  else if (estadoAtual.proximo) ok = await acao("chamar");
+  if (!ok || (!estadoAtual.atual && !estadoAtual.proximo)) {
+    automatico = false;
+    desenharGuiche(estadoAtual);
+    return;
+  }
+  setTimeout(passoAutomatico, 1100);
+}
+
+$("form-chegada").addEventListener("submit", async (evento) => {
+  evento.preventDefault();
+  const ok = await acao("chegada", {
+    nome: $("nome").value,
+    tipo: Number($("tipo").value),
+    motivo: $("motivo").value
+  });
+  if (ok) {
+    $("nome").value = "";
+    $("motivo").value = "";
+    $("nome").focus();
+  }
+});
+$("btn-chamar").addEventListener("click", () => acao("chamar"));
+$("btn-finalizar").addEventListener("click", () => acao("finalizar"));
+$("btn-transferir").addEventListener("click", () => acao("transferir"));
+$("btn-aleatoria").addEventListener("click", () => acao("aleatoria"));
+$("btn-exemplo").addEventListener("click", () => acao("exemplo"));
+$("btn-reiniciar").addEventListener("click", () => {
+  automatico = false;
+  acao("nova-central").then(comecarDia);
+});
+$("btn-auto").addEventListener("click", () => {
+  automatico = !automatico;
+  desenharGuiche(estadoAtual);
+  if (automatico) passoAutomatico();
+});
+
+$("chk-chegada").addEventListener("change", () => desenharChegada(estadoAtual));
+$("btn-novo-dia").addEventListener("click", comecarDia);
+
+fetch("/estado").then((r) => r.json()).then((estado) => {
+  desenhar(estado);
+  comecarDia();
+  setInterval(tique, MS_POR_MINUTO);
+});
+</script>
+</body>
+</html>
