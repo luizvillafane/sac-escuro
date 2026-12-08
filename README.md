@@ -149,13 +149,27 @@ pip install -r requirements.txt
 Windows:
 
 ```powershell
-python -m venv .venv; .\.venv\Scripts\Activate.ps1; pip install -r requirements.txt
+py -m venv .venv
 ```
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+No Windows os comandos usam o Python da `.venv` direto, sem ativar o ambiente. Se o comando `py` não existir, use `python` no lugar.
 
 **3. Iniciar o servidor**
 
+Linux / macOS:
+
 ```bash
 python app.py
+```
+
+Windows:
+
+```powershell
+.\.venv\Scripts\python.exe app.py
 ```
 
 Abrir **http://localhost:5000** no navegador. A tela segue os mesmos quatro passos: chegada, filas de espera, guichê e ordem de chamada. A caixa "Simulação do dia" (ligada ao abrir) faz um relógio correr das 8h às 18h em cerca de 3 minutos e meio; o movimento muda conforme a hora (abertura cheia, manhã tranquila, almoço, pico no meio da tarde) e conforme o tipo de dia escolhido (calmo, normal ou segunda-feira). Às 18h o expediente encerra com um resumo, e quem ficou na fila espera o dia seguinte. Desmarque a caixa para pausar o relógio e cadastrar tudo à mão. O botão "Atender todos automaticamente" chama e resolve um cliente por vez até esvaziar as filas.
