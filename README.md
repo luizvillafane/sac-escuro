@@ -51,6 +51,7 @@ sac-escuro/
 ├── requirements.txt   # Dependência Python (Flask)
 ├── Makefile           # Compilação com gcc (Linux/macOS/MinGW)
 ├── build.ps1          # Compilação no Windows (gcc ou Visual Studio)
+├── iniciar.bat        # Liga a versão web no Windows com dois cliques
 └── README.md
 ```
 
@@ -72,6 +73,14 @@ Cada cliente fica em um `Elemento` alocado com `malloc` e liberado com `free` ao
 ---
 
 ## Como executar
+
+### Jeito rápido (Windows)
+
+1. Baixe o `sac-escuro-windows.zip` na página de [Releases](https://github.com/luizvillafane/sac-escuro/releases/latest) e extraia. Ele traz o projeto com o `sac.exe` e a `libsac.dll` já compilados (64 bits).
+2. Abra o `iniciar.bat` com dois cliques: ele liga o servidor e abre **http://localhost:5000** no navegador. Na primeira vez ele instala o Flask, o que precisa de internet.
+3. Para a versão de terminal, abra o `sac.exe`.
+
+É preciso ter o Python 3 de 64 bits instalado. Em uma cópia sem os arquivos compilados (um `git clone`, por exemplo), o `iniciar.bat` chama o `build.ps1` antes, e aí é preciso ter um compilador de C.
 
 ### Modalidade 1 — Terminal (C)
 
