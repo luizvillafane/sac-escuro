@@ -1,0 +1,2 @@
+# o .bat precisa de fim de linha do Windows, inclusive no ZIP baixado do GitHub
+*.bat text eol=crlf
